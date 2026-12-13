@@ -1,73 +1,33 @@
-# React + TypeScript + Vite
+# Helpdesk — интерфейс платформы
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Helpdesk-платформа для поддержки клиентов: длинные заявки и быстрые чаты, каналы, боты, веб-формы, API и вебхуки, телефония, журнал событий и пользовательские папки очереди.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Заявки и чаты** — два режима работы оператора: длинные заявки с контролем SLA и быстрые чаты с лентой по активности; перевод обращения между режимами.
+- **Папки и фильтры очереди** — пользовательские папки с живыми счётчиками по клиентам, каналам, статусам, приоритетам, исполнителям, тегам, непрочитанным и риску SLA; расширенный ad-hoc фильтр с сохранением в папку.
+- **Журнал событий** — история действий по каждой заявке с точностью до секунд: создание, изменения, сообщения, цепочка доставки ответов в мессенджеры, звонки.
+- **Каналы** — Telegram, MAX, Email, веб-формы, телефония (SIP); очередь доставки с повторными попытками.
+- **Конструктор ботов** — сценарии автоответов.
+- **Веб-формы** — конструктор форм, публичная страница, заявки с вложениями.
+- **API и вебхуки** — REST API с токенами и scopes, OpenAPI, подписки на события с подписью и журналом доставки.
+- **Клиенты** — карточки, группы, правила автоматического назначения.
+- **Аналитика** — отчёты по очереди и SLA.
 
-## React Compiler
+## Стек
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend**: React 19, TypeScript, Vite, TanStack Query, tRPC-клиент, PWA.
+- **Backend**: Hono + tRPC, Drizzle ORM, MySQL/TiDB, Zod-валидация.
+- **Архитектура**: contracts (DTO) → доменные правила → application services → persistence; транспорты (tRPC/REST) тонкие.
 
-## Expanding the ESLint configuration
+## Запуск
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env   # заполнить DATABASE_URL и прочие переменные
+npm run dev            # разработка
+npm run check          # типы
+npm test               # unit-тесты доменных правил
+npm run build          # production-сборка в dist/
+NODE_ENV=production node dist/boot.js   # запуск на порту 3000
 ```
