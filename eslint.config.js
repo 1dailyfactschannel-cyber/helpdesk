@@ -20,4 +20,14 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Vendored shadcn/ui components and the generated tRPC provider export
+    // helpers/hooks next to components; sidebar skeleton intentionally uses
+    // Math.random inside useMemo. Keep upstream files untouched.
+    files: ['src/components/ui/**', 'src/providers/**'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'react-hooks/purity': 'off',
+    },
+  },
 ])

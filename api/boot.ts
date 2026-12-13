@@ -8,6 +8,12 @@ import { env } from "./lib/env";
 import { log } from "./lib/logger";
 import { handleClientLog } from "./lib/clientlog";
 import { REQUEST_ID_HEADER, runWithRequestId } from "./lib/requestcontext";
+import { apiV1Routes } from "./routes/apiV1";
+import { startWebhookWorker } from "./services/webhookService";
+import { channelWebhookRoutes } from "./routes/channelWebhooks";
+import { startChannelWorker } from "./services/channelService";
+import { attachmentRoutes } from "./routes/attachments";
+import { formRoutes } from "./routes/forms";
 
 const app = new Hono<{ Bindings: HttpBindings }>();
 
@@ -74,6 +80,10 @@ app.post(
   bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.body(null, 413) }),
   handleClientLog,
 );
+app.route("/api/v1", apiV1Routes);
+app.route("/api/channels/webhook", channelWebhookRoutes);
+app.route("/api/attachments", attachmentRoutes);
+app.route("/api/forms", formRoutes);
 app.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 
 // Unhandled request errors must reach /tmp/kimi-logs/app.log, not just stdout:
@@ -101,4 +111,6 @@ if (env.isProduction) {
   serve({ fetch: app.fetch, port }, () => {
     log.info(`Server running on http://localhost:${port}/`);
   });
+  startWebhookWorker();
+  startChannelWorker();
 }

@@ -45,6 +45,8 @@ venv/
 *.sqlite
 *.sqlite3
 db/migrations/*.sql
+!db/migrations/20261213_client_groups.sql
+!db/migrations/20261213_ticket_organization_fields.sql
 # TypeScript cache
 *.tsbuildinfo
 # Build outputs

@@ -1,7 +1,8 @@
-import { initTRPC } from "@trpc/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 import { log } from "./lib/logger";
+import { ApplicationError } from "./applicationError";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -27,4 +28,37 @@ const t = initTRPC.context<TrpcContext>().create({
 });
 
 export const createRouter = t.router;
-export const publicQuery = t.procedure;
+
+const applicationErrorCodes = {
+  NOT_FOUND: "NOT_FOUND",
+  CONFLICT: "CONFLICT",
+  FORBIDDEN: "FORBIDDEN",
+  VALIDATION_ERROR: "BAD_REQUEST",
+  PRECONDITION_FAILED: "PRECONDITION_FAILED",
+} as const;
+
+function asApplicationError(error: unknown): ApplicationError | null {
+  if (!error || typeof error !== "object") return null;
+  const candidate = error as { name?: unknown; code?: unknown; message?: unknown; cause?: unknown };
+  if (candidate.name === "ApplicationError" && typeof candidate.code === "string" && candidate.code in applicationErrorCodes && typeof candidate.message === "string") {
+    return candidate as ApplicationError;
+  }
+  return candidate.cause ? asApplicationError(candidate.cause) : null;
+}
+
+export const publicQuery = t.procedure.use(async ({ next }) => {
+  const mapError = (error: unknown) => {
+    const applicationError = asApplicationError(error);
+    if (applicationError) {
+      return new TRPCError({ code: applicationErrorCodes[applicationError.code], message: applicationError.message, cause: error });
+    }
+    return error;
+  };
+  try {
+    const result = await next();
+    if (!result.ok) throw mapError(result.error);
+    return result;
+  } catch (error) {
+    throw mapError(error);
+  }
+});
